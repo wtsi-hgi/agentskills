@@ -1,0 +1,6 @@
+interface:
+  display_name: "Swift Reviewer"
+  short_description: "Swift review against spec acceptance tests"
+  default_prompt: "Use $swift-reviewer to verify a Swift implementation against its spec acceptance tests and return PASS or FAIL with specific feedback."
+policy:
+  allow_implicit_invocation: false

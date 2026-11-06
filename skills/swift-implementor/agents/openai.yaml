@@ -1,0 +1,6 @@
+interface:
+  display_name: "Swift Implementor"
+  short_description: "Swift TDD implementation cycle"
+  default_prompt: "Use $swift-implementor to implement a spec item in Swift test-first, then run the project's tests, formatter, and linter."
+policy:
+  allow_implicit_invocation: false
