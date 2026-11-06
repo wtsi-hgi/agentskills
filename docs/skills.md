@@ -92,6 +92,17 @@ Skills for modern Python projects:
 | **python-implementor** | Python TDD implementation workflow. References shared implementation and testing principles, python-conventions, and agent-conduct. |
 | **python-reviewer** | Review Python implementations against spec acceptance tests and shared implementation principles. |
 
+### Swift
+
+Skills for Swift apps on macOS and iOS, built with XcodeGen and tested with
+Swift Testing:
+
+| Skill | Purpose |
+|---|---|
+| **swift-conventions** | Shared conventions for Swift projects on macOS and iOS. Copyright boilerplate, XcodeGen project layout, Swift Testing, simulator and Mac UI testing, signing, current SDK facts, and commands. Referenced by swift-implementor, swift-reviewer, and workflow skills. |
+| **swift-implementor** | Swift TDD implementation workflow. References shared implementation and testing principles, swift-conventions, and agent-conduct. |
+| **swift-reviewer** | Review Swift implementations against spec acceptance tests and shared implementation principles. |
+
 ## How It Works
 
 The skills form a layered system:
@@ -125,7 +136,7 @@ boundaries; nested workflows return pending references.
 
 The workflow skills are generic. They discover which implementor, reviewer, and
 conventions skills to use based on project context, so the same workflow can
-drive Go, Nextflow, Next.js + FastAPI, or Python projects.
+drive Go, Nextflow, Next.js + FastAPI, Python, or Swift projects.
 
 ### Deliver a Change Through Merge
 
