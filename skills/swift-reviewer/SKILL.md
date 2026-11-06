@@ -54,7 +54,7 @@ bundle IDs, Info.plist usage strings, field names, and user-visible text.
 ### 5. Verify code quality
 
 Apply all rules from implementation-principles and swift-conventions
-(concurrency, style, testing patterns, copyright boilerplate).
+(concurrency, style, testing patterns, no new copyright headers).
 
 Match the changed code against **code-smells**. Report each hit as a
 judgement call with the hunk quoted, unless a convention or an

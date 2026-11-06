@@ -99,7 +99,7 @@ Swift Testing:
 
 | Skill | Purpose |
 |---|---|
-| **swift-conventions** | Shared conventions for Swift projects on macOS and iOS. Copyright boilerplate, XcodeGen project layout, Swift Testing, simulator and Mac UI testing, signing, current SDK facts, and commands. Referenced by swift-implementor, swift-reviewer, and workflow skills. |
+| **swift-conventions** | Shared conventions for Swift projects on macOS and iOS. XcodeGen project layout, Swift Testing, simulator and Mac UI testing, signing, current SDK facts, and commands. Referenced by swift-implementor, swift-reviewer, and workflow skills. |
 | **swift-implementor** | Swift TDD implementation workflow. References shared implementation and testing principles, swift-conventions, and agent-conduct. |
 | **swift-reviewer** | Review Swift implementations against spec acceptance tests and shared implementation principles. |
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Swift Conventions"
   short_description: "Swift project standards and commands"
-  default_prompt: "Use $swift-conventions for this project's XcodeGen layout, Swift Testing patterns, simulator and signing rules, copyright boilerplate, and quality gate commands."
+  default_prompt: "Use $swift-conventions for this project's XcodeGen layout, Swift Testing patterns, simulator and signing rules, and quality gate commands."
