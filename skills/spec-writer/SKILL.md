@@ -84,8 +84,11 @@ Launch **spec-proofreader** with: spec-proofreader + unslop skill paths, spec
 path. Do NOT include feature description. "Fix errors directly, return PASS or
 FIXED."
 
-- **PASS:** increment count. After 2nd consecutive PASS, go to step 7.
-- **FIXED:** reset count. Repeat with fresh proofreader.
+- **PASS:** increment count, even when the proofreader fixed nits (cosmetic
+  slips that would not change what an implementor builds). After 2nd
+  consecutive PASS, go to step 7.
+- **FIXED:** a substantive error was fixed. Reset count. Repeat with fresh
+  proofreader.
 
 ### 7. Phase document creation
 

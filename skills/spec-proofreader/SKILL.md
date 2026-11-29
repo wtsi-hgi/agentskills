@@ -49,8 +49,24 @@ ambiguities.
 
 ### 6. Verdict
 
-- **PASS** - no errors found.
-- **FIXED** - list every error and how it was fixed.
+Sort each error you fixed into one of two kinds:
+
+- **Substantive:** an implementor reading the unfixed text could build or test
+  the wrong thing, or would have to stop and ask. Contradictions, undefined
+  terms, wrong or broken cross-references, numbering gaps or duplicates,
+  ambiguous requirements, and repetition that states a rule two different
+  ways are substantive.
+- **Nit:** an implementor would build and test the same thing either way.
+  Word choice, tense, sentence order, AI tells, wrapping, whitespace, and
+  other cosmetic slips are nits.
+
+Then return:
+
+- **PASS** - no substantive errors. List any nits you fixed, one line each.
+- **FIXED** - at least one substantive error. List every error, its kind, and
+  how it was fixed.
+
+Fix nits as well as substantive errors; only the verdict differs.
 
 ## Rules
 
