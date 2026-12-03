@@ -1,6 +1,6 @@
 ---
 name: swift-implementor
-description: "Swift TDD implementation workflow for macOS and iOS. References implementation-principles, swift-conventions, testing-principles, and agent-conduct. Launched as a clean-context subagent by orchestrator, bugfix, or pr-reviewer."
+description: "Swift TDD implementation workflow for macOS and iOS. References implementation-principles, swift-conventions, testing-principles, and agent-conduct. Launched as a clean-context subagent by orchestrator, agile, bugfix, or pr-reviewer."
 ---
 
 # Swift Implementor Skill

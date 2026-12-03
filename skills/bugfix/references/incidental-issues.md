@@ -7,11 +7,12 @@ owns checklist naming, evidence hygiene, and the fix-review-commit procedure.
 ## Queue Owner
 
 The outermost active workflow owns one deferred queue. It may be standalone
-bugfix, pr-reviewer, orchestrator, or pr-resolver. Record its branch and
-checklist and pass that identity to every child workflow. Children return
-pending branch/entry references untouched; they never drain the queue when
-their own step finishes. A directly invoked implementor reports incidental
-findings to its caller; an agent with no caller owns its task's queue.
+bugfix, pr-reviewer, orchestrator, pr-resolver, or agile. Record its branch and
+checklist, or agile's board path, and pass that identity to every child
+workflow. Children return pending branch/entry references untouched; they never
+drain the queue when their own step finishes. A directly invoked implementor
+reports incidental findings to its caller; an agent with no caller owns its
+task's queue.
 
 On resume, recover the owner and pending references from its checklist and
 the referenced branches before creating entries. A workflow called while
@@ -91,6 +92,10 @@ An actual current blocker still needs resolution now; reconcile any known
 in-flight fix with the current branch without waiving its required gate.
 
 ## Record An Independent Issue
+
+When **agile** owns the queue, children return independent findings to agile,
+which records each as a bug card committed in its backlog; that card is the
+durable handoff, built when agile's product owner chooses it. Otherwise:
 
 1. Identify the originating checklist/item. If none exists, create it using
    **bugfix**'s naming and metadata rules. Apply the existing-work check above.

@@ -2,9 +2,9 @@
 
 This repository contains [agentskills.io](https://agentskills.io/) skills for
 AI coding agents. The skills provide structured workflows for specification
-writing, TDD implementation, code review, test-suite verification, PR review,
-PR comment resolution, and bug fixing across Go, Nextflow, Next.js + FastAPI,
-Python, and Swift projects.
+writing, agile delivery, TDD implementation, code review, test-suite
+verification, PR review, PR comment resolution, and bug fixing across Go,
+Nextflow, Next.js + FastAPI, Python, and Swift projects.
 
 ## Quick Start
 
@@ -15,8 +15,9 @@ git clone https://github.com/wtsi-hgi/agentskills.git ~/.agents
 ```
 
 Then ask your AI agent to use the **spec-writer**, **orchestrator**, or
-**pr-reviewer** skills. See the [skills documentation](docs/skills.md) for the
-full inventory and usage guide.
+**pr-reviewer** skills, or explicitly invoke **agile** to build an app or
+feature card by card without an up-front spec. See the [skills
+documentation](docs/skills.md) for the full inventory and usage guide.
 
 ### Claude Code
 

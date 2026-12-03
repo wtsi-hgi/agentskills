@@ -1,9 +1,9 @@
 # Agent Skills
 
 A collection of [agentskills.io](https://agentskills.io/) skills for AI coding
-agents. These skills provide structured workflows for specification writing, TDD
-implementation, code review, test-suite verification, PR review, PR comment
-resolution, and bug fixing across multiple tech stacks.
+agents. These skills provide structured workflows for specification writing,
+agile delivery, TDD implementation, code review, test-suite verification, PR
+review, PR comment resolution, and bug fixing across multiple tech stacks.
 
 ## Setup
 
@@ -36,9 +36,10 @@ These skills are tech-stack-agnostic and used across all projects:
 | **final-response** | Applies prose-principles to every chat message, including progress updates, cuts filler, repetition, process narration, and fake enthusiasm, and ends each message with the user's next action. |
 | **tighten** | Explicit rewrite of the previous answer in at most 60 words, or a given limit, keeping only the answer, the best fix, and what it leaves uncovered. |
 | **unslop** | Applies prose-principles to a Markdown file, and adds repository Markdown mechanics for specs, phase plans, checklists, docs, and READMEs. |
-| **subagents** | Shared rules for orchestrating agents that delegate work to subagents. Referenced by orchestrator, bugfix, spec-writer, pr-reviewer, and pr-resolver. |
+| **subagents** | Shared rules for orchestrating agents that delegate work to subagents. Referenced by orchestrator, agile, bugfix, spec-writer, pr-reviewer, and pr-resolver. |
 | **bugfix** | Orchestrates bug fixes via implementor and reviewer subagents using TDD. Reproduces each bug with a red command before fixing it, handles bugs sequentially, tracks them in a dated checklist, and commits each fix. |
 | **deliver** | Explicit workflow through review and verified user merges. |
+| **agile** | Explicit workflow that builds an app or large feature card by card, merging each converged PR to develop until fresh acceptance reviews pass. |
 | **frontend-design** | Create distinctive, production-grade frontend interfaces that avoid generic AI aesthetics. Use when building web components, pages, dashboards, or styling web UI. |
 | **orchestrator** | Implements, reviews, and verifies phases via subagents. |
 | **verification** | Verifies user paths; creates and repairs verify skills. |
@@ -132,7 +133,8 @@ issues get committed entries and durable handoffs at discovery, reusing
 existing fixes and optionally grouping related issues. Routing also covers
 urgent notification, dependency publication holds, and worktree cleanup.
 The outermost workflow processes its queue at completed-task or converged-PR
-boundaries; nested workflows return pending references.
+boundaries; nested workflows return pending references. **agile** instead
+records each independent issue as a bug card in its backlog.
 
 The workflow skills are generic. They discover which implementor, reviewer, and
 conventions skills to use based on project context, so the same workflow can
@@ -158,6 +160,65 @@ $deliver Take the completed work on this branch through PR resolution.
 Use `/deliver` in harnesses that expose skills as slash commands. Ordinary
 feature and bugfix requests do not activate this workflow. It uses the existing
 skills' quality gates and reports blockers or timeouts as incomplete delivery.
+
+### Build Software Card by Card
+
+Explicitly invoke [agile](../skills/agile/SKILL.md) with a description of an
+app or a large feature. Instead of a spec and phase plans up front, it works
+like a small agile team. A product owner subagent keeps a backlog of one-line
+ideas and writes a card with UAT only for the next most valuable slice. Each
+card is implemented and reviewed with the stack's skills, verified through the
+real app, reviewed by **pr-reviewer** until a pass is clean, taken through
+**pr-resolver**, and merged to `develop` by agile itself.
+
+- **Spikes** try 2-3 approaches as throwaway prototypes before a choice that
+  is costly to reverse, including the architecture of a new app.
+- **Debt cards** fire on measured triggers in `health.md`: a slower suite,
+  flaky tests, changes that touch many files, repeated smells, or lost
+  performance headroom. Every fifth card checks for debt anyway.
+- **Performance budgets** come from human perception for interactive paths
+  (100 ms for direct feedback, 1 s for a request) and from the stated workload
+  for throughput. A path within budget may get slower without blocking work.
+- **Taste cards** hold visual and other subjective design choices. Features
+  ship with plain styling, and their look waits for you as a taste card.
+
+You are asked at two points. At kickoff, agile asks once about choices that
+change the stack or the first slice. In taste review sessions, you pick between
+running variants and iterate on them live, uncommitted, until you approve. The
+first session sets the app's visual direction; later ones run when nothing else
+is unblocked, and include any blocked cards. A card you defer keeps the run from
+finishing until you approve or drop it.
+
+The run ends when two fresh acceptance testers in a row, given only the brief,
+use the app and find nothing missing. It stops early after three acceptance
+rounds in a row with gaps, after six rounds in all, or after three failed or
+blocked cards in a row.
+
+Agile also keeps a retrospective on itself. Whenever the workflow gets in the
+way, it notes the problem and a suggested fix in the board's `retro.md` and
+carries on. After each merge, and when it stops, it lists new notes and asks you
+to consider improving the skill, without waiting for an answer.
+
+State lives in `.docs/agile/<slug>/`, and `backlog.md` records the current step.
+To resume, for example in a fresh session when the context is full, invoke
+`$agile` (`/agile` in Claude Code) with no other text from the main clone, whose
+path each merge's progress line and the stop report give, or any of its
+worktrees. It finds the unfinished board and continues at the recorded step;
+with several unfinished boards, add the slug, as in `$agile myapp`. Text after
+the command answers blocked cards' questions, gives taste feedback, or steers
+the run. Stopping right after a card's merge progress line loses nothing.
+Stopping mid-step reruns that step, and a taste review session loses feedback
+rounds on the card not yet approved.
+
+Unlike **deliver**, agile merges its own converged PRs. Its bootstrap may
+create a private GitHub repository and a missing `develop` branch, the one
+direct push to `develop` any skill makes.
+
+```text
+$agile Build a web app where my team can log and search lab results.
+$agile Add multi-user sharing to this app.
+$agile
+```
 
 ### Shorten an Answer
 
@@ -217,7 +278,7 @@ policy:
 This keeps stack implementors and reviewers, spec and phase workers, and the
 delegation helper out of implicit routing. Public workflow skills and directly
 useful conventions keep the default implicit policy, except explicit-only
-workflows such as **deliver**.
+workflows such as **deliver** and **agile**.
 
 Keep `display_name` matching the skill's h1, `short_description` under about
 45 characters, and `default_prompt` one sentence referencing the skill as

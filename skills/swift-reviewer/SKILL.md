@@ -1,6 +1,6 @@
 ---
 name: swift-reviewer
-description: "Review Swift implementations for macOS and iOS against spec acceptance tests. References implementation-principles, code-smells, swift-conventions, testing-principles, and agent-conduct. Launched as a clean-context subagent by orchestrator, bugfix, or pr-reviewer."
+description: "Review Swift implementations for macOS and iOS against spec acceptance tests. References implementation-principles, code-smells, swift-conventions, testing-principles, and agent-conduct. Launched as a clean-context subagent by orchestrator, agile, bugfix, or pr-reviewer."
 ---
 
 # Swift Reviewer Skill

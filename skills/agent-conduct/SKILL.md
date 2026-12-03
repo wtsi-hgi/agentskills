@@ -10,7 +10,8 @@ These rules apply to ALL agents regardless of skill.
 ## Workspace Boundary
 
 - Write only inside the repository, a designated Git worktree of the same
-  repository, or a harness-provided scratchpad/temp directory. Actual harness
+  repository, or a harness-provided scratchpad/temp directory. **agile**'s
+  bootstrap may also create its new project's directory. Actual harness
   restrictions still apply; this rule grants no extra filesystem access.
   Redirecting command output to `/dev/null` is fine.
 - Before any file-writing command, confirm the target is within one of those
@@ -77,6 +78,7 @@ Avoid triggering VS Code modal confirmation prompts:
 
 - NEVER push to `master`, `main`, or `develop` branches, including normal and
   force pushes. Check the destination ref, not just the checked-out branch.
+  The one exception is **agile**'s bootstrap creating a missing `develop`.
 - On the first authorized push, set the feature branch's own upstream with
   `git push -u <remote> <branch>`.
 - Keep the task's feature branch rebased on the latest remote `develop`,
@@ -155,6 +157,6 @@ If you hit such a blocker:
 - Report to your caller: what was requested, what specifically makes
   it impossible, and 1-3 plausible alternatives or clarifications.
 
-The orchestrating skill (bugfix, orchestrator, spec-writer) decides how
+The orchestrating skill (bugfix, orchestrator, spec-writer, agile) decides how
 to record and route the blocker - your job is to surface it cleanly,
 not to push past it.

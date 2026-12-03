@@ -1,0 +1,6 @@
+interface:
+  display_name: "Agile"
+  short_description: "Builds software in small merged cards"
+  default_prompt: "Use $agile to build this app or feature in small UAT-driven cards, merging each converged PR to develop, until fresh acceptance reviews find nothing missing."
+policy:
+  allow_implicit_invocation: false

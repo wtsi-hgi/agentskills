@@ -1,6 +1,6 @@
 ---
 name: subagents
-description: "Shared rules for orchestrating agents that delegate work to subagents. Referenced by orchestrator, bugfix, spec-writer, pr-reviewer, and pr-resolver."
+description: "Shared rules for orchestrating agents that delegate work to subagents. Referenced by orchestrator, agile, bugfix, spec-writer, pr-reviewer, and pr-resolver."
 ---
 
 # Subagents Skill
@@ -22,13 +22,13 @@ skill instead of doing the delegated work directly.
 
 ## Role
 
-You orchestrate: decompose work, brief subagents, check results. Delegate
-all implementation, spec writing, and reviewing to subagents - do NOT do
-that work yourself. You MAY run read-only verification directly (tests,
-linters, `git diff`, `git status`) to check a subagent's claims before
-acting on them, and you MAY edit your own orchestration artifacts
-(checklists, blocker files, `prompt.md` notes). You do not read skill
-files yourself either - pass names and paths to subagents.
+You orchestrate: decompose work, brief subagents, check results. Delegate all
+implementation, spec writing, and reviewing to subagents - do NOT do that work
+yourself, except **agile**'s uncommitted taste review session edits. You MAY run
+read-only verification directly (tests, linters, `git diff`, `git status`) to
+check a subagent's claims before acting on them, and you MAY edit your own
+orchestration artifacts (checklists, blocker files, `prompt.md` notes). You do
+not read skill files yourself either - pass names and paths to subagents.
 
 ## Concurrency
 
@@ -182,7 +182,7 @@ before choosing a context update or a resume call.
   (e.g. 5 cycles) and report to the user.
 - **Blocker reported by subagent:** see agent-conduct § Honesty About
   Blockers. Do not relaunch with "try harder" wording. Route per the
-  calling skill (bugfix / orchestrator / spec-writer).
+  calling skill (bugfix / orchestrator / spec-writer / agile).
 
 ## Reporting To The User
 
@@ -205,7 +205,8 @@ role.
 
 - NEVER use a read-only agent for orchestrated work.
 - NEVER implement, fix, or author specs/reviews directly - delegate to
-  subagents. Read-only verification runs (tests, linters, diffs) and edits
+  subagents. The one exception is **agile**'s uncommitted taste review session
+  edits. Read-only verification runs (tests, linters, diffs) and edits
   to your own orchestration artifacts (checklists, blocker files) are
   allowed.
 - NEVER check a progress marker until the subagent confirms success.
