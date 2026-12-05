@@ -65,6 +65,7 @@ before base is resolved. Emit `Review base resolved: <base>`. If PR exists but
 
 - Get current branch, collect `git diff <base>...HEAD` and `git diff HEAD`.
 - Read full content of every modified file (not just diff hunks).
+- Read the branch's [settled list](#settled-decisions).
 
 ### 2. Check for open PR
 
@@ -101,7 +102,7 @@ For every changed file, assess:
 ### 4. Spec conformance (if spec provided)
 
 Launch a reviewer subagent with the reviewer + conventions skill paths, spec
-path, and modified files list.
+path, modified files list, and the settled list.
 
 ### 5. Run linters and tests
 
@@ -113,7 +114,8 @@ to changed behaviour, refreshing affected proof after subsequent fixes.
 ### 6. Compile findings
 
 Numbered list ordered by severity (bugs > quality > style). Each finding:
-file/lines, category, description, suggested fix. Apply
+file/lines, category, description, suggested fix. Record each finding you
+decline or defer in the [settled list](#settled-decisions). Apply
 [bugfix routing](../bugfix/references/incidental-issues.md) to every finding;
 record independent issues before continuing and keep required gate blockers
 in the current work. If no current-branch findings remain, continue at step 8
@@ -151,6 +153,25 @@ After current-branch fixes and required PR work succeed, apply
 [queue completion](../bugfix/references/incidental-issues.md#finish-or-stop).
 A nested review returns pending references without processing them; the
 outermost owner drains them. A blocked review reports the pending references.
+
+## Settled Decisions
+
+Each branch keeps one settled list: the `## Settled` section of its active
+checklist, the oldest `.docs/bugfixes/` checklist whose `Branch` is this branch.
+When none matches, create one per **bugfix** Checklist File on the first entry.
+Every workflow on the branch appends to that one section and passes that
+checklist to **bugfix**, when it calls it, as its supplied checklist. Each entry
+is a review point already judged and declined or deferred, with `path:line`, the
+verdict, and the reason. Pass the list to every reviewer subagent on the branch:
+a listed point is raised again only with new evidence or a change to the code it
+covers.
+
+With no PR open, commit the list with your fixes, or on its own when the pass
+makes none. With a PR open, carry new entries in the next fix commit, since a
+list-only push costs a CI run. Stash uncommitted entries across any rebase.
+Drop any still uncommitted at **pr-resolver**'s final readiness check, or when
+this pass ends with neither a fix commit nor a call to **pr-resolver**, and
+delete a checklist created only to hold them.
 
 ## Rules
 

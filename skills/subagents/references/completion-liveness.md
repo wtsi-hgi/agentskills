@@ -1,12 +1,15 @@
 # Completion And Liveness
 
-Workers wait for their own tests, tool sessions, and background children before
-final handback. Return finally only when complete, blocked, or explicitly
-paused. A tool yield is still live work; resume its wait within bounded calls.
-Do not invent a harness requirement to finalize early. If an interim handback
-is unavoidable, label it `INTERIM` and list live agent/process/job/wait IDs,
-pending artifacts, ownership, and resume calls. The owner resumes that work
-instead of counting it as success.
+Workers wait for their own tests, tool sessions, background jobs, and child
+agents before final handback. Return finally only when complete, blocked, or
+explicitly paused. A worker running its own fix cycles, such as a batched
+**bugfix**, hands back only between cycles, with every finished item committed,
+unless explicitly paused or stopped. Even an `INTERIM` (below) or blocked
+handback comes between cycles. A tool yield is still live work; resume its wait
+within bounded calls. Do not invent a harness requirement to finalize early. If
+an interim handback is unavoidable, label it `INTERIM` and list live
+agent/process/job/wait IDs, pending artifacts, ownership, and resume calls. The
+owner resumes that work instead of counting it as success.
 
 Before reporting running or waiting, inspect actual state and available
 output. Silence and a prior promise are not evidence; unverifiable state is

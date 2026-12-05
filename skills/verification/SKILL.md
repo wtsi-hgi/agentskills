@@ -43,7 +43,10 @@ Apply
 4. Return VERIFIED with passing evidence, NOT VERIFIED for a product failure,
    or INCONCLUSIVE for missing access, environment, or evidence. Route product
    failures through **bugfix**; repair stale recipes through Maintenance Pass
-   and re-drive. Name blockers; block affected work until VERIFIED.
+   and re-drive. Name blockers; block affected work until VERIFIED. An
+   INCONCLUSIVE that names the user's allowed slot for a needed window is not
+   a product failure; it still blocks the affected work until a rerun in the
+   slot returns VERIFIED.
 
 ## Create a Verify Skill
 
@@ -86,8 +89,15 @@ Ground every section in what the interview found, with no placeholders left.
   paths) over screen coordinates and tab order.
 - **Evidence:** what to capture for each proof, and the path it lands at.
 - **Cleanup:** how to tear down what a run started. Kill what you started, by
-  the handle you started it with, never by process name. Evidence outlives
-  cleanup.
+  the handle you started it with, never by process name. For a probe browser,
+  follow **agent-conduct** Scratch Work. Evidence outlives cleanup.
+- **User environment limits:** the user's rules for this machine, from the
+  project's `AGENTS.md` and the caller: when windows or visible browsers may
+  open (for example, only in a time slot the user allows), which screenshot
+  methods are allowed, and how to clean up processes. Mark each check that
+  needs a visible window as slot-only; outside the slot, use a headless drive
+  that proves the same thing, else return INCONCLUSIVE naming the slot. With
+  no rules recorded, say so.
 - **Helpers:** any script the skill ships is executable, and its invocation
   appears in the skill body.
 
@@ -132,6 +142,8 @@ Put these in the generated skill, and hold to them whenever you drive an app.
   trusting its name. Some dry runs still reach the network.
 - A verdict is VERIFIED, NOT VERIFIED, or INCONCLUSIVE. Inconclusive is not a
   pass. Report the negative.
+- When another process taking focus could explain a failure, such as a window
+  not frontmost or a click that did not land, rerun it once before counting it.
 
 ## Maintenance Pass
 

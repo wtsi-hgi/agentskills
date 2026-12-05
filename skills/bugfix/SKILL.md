@@ -69,7 +69,11 @@ the current branch and it belongs to this workflow. An inherited checklist
 from another branch is history, not the active ledger. Otherwise create
 `.docs/bugfixes/<YYMMDD>-<short-slug>-<id>.md`, with a readable task slug and an
 independently generated random ID, such as `uuid.uuid4().hex`. Generate the
-name once and retain it on resume. Never choose a next-free number.
+name once and retain it on resume. Never choose a next-free number. A
+checklist that holds the branch's settled list (see **pr-reviewer** Settled
+Decisions) belongs to every workflow on that branch; leave its `## Settled`
+section intact, since workflows on the branch append judged review points
+there.
 
 Record `Branch`, resolved `Base` ref and SHA, and queue owner branch/checklist
 in the header. For a dependent local branch, include the dependency and
@@ -80,7 +84,8 @@ personal-data redactions:
 
 ```markdown
 - [ ] <bug description, verbatim>
-  - Source: <caller metadata, if supplied>
+  - Source: <caller metadata, if supplied, such as a PR thread ID or a local
+    review's path:line>
 ```
 
 Record the red command and before screenshot path under its item. On success,
@@ -225,6 +230,7 @@ Brief a reviewer subagent with:
 - Bug description, the red command and its bounded evidence, list
   of changed files, prior bugfix checklist paths, and the quality gate
   commands.
+- The branch's settled list (see **pr-reviewer** Settled Decisions).
 - Instruction: "Clean context. Read all changed source and test files.
   Verify: (a) the recorded red command now passes (run it); (b) test strategy
   follows **testing-principles** and the regression test encodes the minimal
@@ -241,7 +247,12 @@ Brief a reviewer subagent with:
   feedback."
 
 Before PASS, require current user-path evidence under the discovered gates;
-follow **verification** for failed or inconclusive drives.
+follow **verification** for failed or inconclusive drives. An INCONCLUSIVE
+that names the user's allowed slot does not fail the review: once every other
+check passes, commit the fix, leave the item unchecked with
+`waiting for <slot>` under it, and return it to the caller as waiting. The
+caller treats it as blocking, reruns the check in the slot, and checks the item
+when it passes; standalone, report it to the user as waiting.
 
 **PASS ->** step 4. **FAIL ->** new implementor with feedback, then new
 reviewer. Route distinct incidental findings before the next cycle; keep
@@ -269,7 +280,9 @@ the outermost owner drains deferred branches, after its current work succeeds.
 Report the checklist path, each item's outcome and commit SHA, and any pending
 branch/entry references. Return required gate evidence to the caller. For a
 batched caller, return source metadata unchanged so it can reply to the correct
-review threads after pushing.
+review threads after pushing. Findings from a local review have no threads:
+their checklist entries are the record, and the caller posts no reply for
+them.
 
 ## Rules
 

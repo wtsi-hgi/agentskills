@@ -66,10 +66,18 @@ pick up. Commit board changes separately from code. Keep the branch's own head
 and base SHAs out of it; record a PR and its merge commit in History once
 merged.
 
-While a card's PR is open, every commit restarts CI and Copilot review. So
-record new bug cards, retro notes, and stops as PR comments instead, and copy
-them to the board on the next branch. A release-blocking bug still gets the
-user's attention at once.
+While a card's PR is open, every commit restarts CI and PR review, and each
+extra CI run can notify the user. So record new bug cards, product decisions,
+retro notes, and stops as PR comments instead, and copy them to the board on
+the next branch. A release-blocking bug still gets the user's attention at
+once.
+
+When the user sets a rule for their machine, such as when windows or visible
+browsers may open, which screenshot methods are allowed, or how to clean up
+processes, record it as a product decision. Add it to the project's `AGENTS.md`
+and, once it exists, to the verify skill's User environment limits (see
+**verification**) in the next commit, or on the next branch while a card's PR
+is open. Until that commit lands, pass the rule in every worker's briefing.
 
 ## Start Or Resume
 
@@ -89,7 +97,8 @@ On resume, reconcile the board with the real state: the worktree, branches, and
 the PR on GitHub. Throw away the leftovers of an interrupted step, keeping
 uncommitted code only when the build itself was interrupted. Then redo that step
 from its start, including its setup such as gate discovery. A merged PR
-completes its ship step, so continue at card-loop step 1.
+completes its ship step, so continue at card-loop step 1. A run stopped as
+`waiting for <slot>` resumes per [the slot rule](#the-card-loop).
 
 ### Bootstrap
 
@@ -119,10 +128,13 @@ reviews.
    Boundary](../agent-conduct/SKILL.md#workspace-boundary). Mark the previous
    card `done` in History with its PR and merge commit, and commit anything held
    back while its PR was open.
-2. **Refine.** A fresh [product owner](references/product-owner.md) subagent,
-   given the board and any acceptance gaps, grooms the backlog and returns the
-   next card, a spike, a taste card, `DONE`, or `NOTHING UNBLOCKED`. Run spikes
-   per [spikes](references/spikes.md) and refine again. A taste card waits for a
+2. **Refine.** If the brief sets a plan-usage ceiling, first read plan usage
+   from the host's usage report, and stop the run when usage is at or over the
+   ceiling or the report cannot be read. A fresh
+   [product owner](references/product-owner.md) subagent, given the board and
+   any acceptance gaps, grooms the backlog and returns the next card, a spike,
+   a taste card, `DONE`, or `NOTHING UNBLOCKED`. Run spikes per
+   [spikes](references/spikes.md) and refine again. A taste card waits for a
    taste review session, so refine again, except that the `visual-direction`
    card triggers one at once. `DONE` goes to acceptance review.
 3. **Build.** Run the implementor and reviewer cycle of
@@ -148,7 +160,9 @@ reviews.
    flaky tests, noted smells, and budgeted-path timings.
 6. **Ship.** Push, open a PR to `develop` titled `NNN <card title>`, and run
    **pr-resolver** until it reports the PR ready, with every `(PR)` item's
-   check run and passed.
+   check run and passed. Pass it the card and the brief's PR reviewer. When it
+   reports that GitHub dropped the Copilot request, set that setting to
+   `local Copilot-style review` and record why as a product decision.
 7. **Merge.** Merge with `gh pr merge --match-head-commit <ready head>`,
    preferring squash. Confirm it is `MERGED` into `develop`, delete the remote
    branch, and apply
@@ -164,8 +178,17 @@ branch. A blocked or failed debt card still counts as a debt pass, so its
 trigger does not refire at once.
 
 **When something outside the card stops progress:** stop the run. Examples are
-Copilot review unavailable or timing out, a merge needing human approval, and
-failed authentication.
+Copilot review timing out, a merge needing human approval, and failed
+authentication.
+
+**When a required check can run only in the user's allowed slot**, at any step
+(an INCONCLUSIVE that names the slot, or a **bugfix** item returned as waiting
+for it), it fails nothing and uses up no cycle or pass. Commit the finished
+work, mark the check `waiting for <slot>` where that step records its evidence
+(the card's Evidence before Ship, the **bugfix** checklist in Ship), and stop as
+`Stopped: waiting for <slot>`, recorded like any other stop. Tell the user to
+resume in the slot. On resume, rerun only that check, then carry on with the
+step it was in; a failure is feedback to that step.
 
 ## Spikes, Debt, Performance, And Taste
 
@@ -200,7 +223,9 @@ Stop, and report how to resume, when:
 - three acceptance rounds in a row find gaps, or six have run;
 - three cards in a row end `blocked` or `failed`;
 - nothing is unblocked and no taste card waits, or the user defers every waiting
-  one; or
+  one;
+- plan usage reaches the brief's ceiling or cannot be read;
+- a required check waits for the user's allowed slot; or
 - something outside a card stops progress.
 
 Record each stop in History as `Stopped: <reason>`, and count the stop rules

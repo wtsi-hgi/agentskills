@@ -65,6 +65,12 @@ Only their throwaway files and edits are authorized for discard.
   directory; otherwise use `.tmp/agent/` in the repo and clean up.
 - Put every new source file in an existing package. A stray `.go` or `.py`
   outside one confuses tooling.
+- Start every browser you launch outside the project's test harness with its
+  profile flag (`--user-data-dir` for Chromium, `-profile` for Firefox) set to a
+  fresh `mktemp -d` folder under the harness-provided scratchpad (else
+  `.tmp/agent/`). Stop it by that path (`pkill -f` on the full path) or its PID,
+  confirm it exited, delete the folder, and report any survivor. Stop only the
+  browsers you started; never quit, kill, or relaunch the user's own browser.
 
 ## Terminal Safety
 

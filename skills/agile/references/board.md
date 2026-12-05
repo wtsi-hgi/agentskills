@@ -27,6 +27,8 @@ its reason.
 - Debt cadence: 5 merged cards
 - Budget headroom trigger: past 50% of budget and at least double its
   measurement at the latest debt pass, or its first measurement before any
+- PR reviewer: Copilot
+- Plan-usage ceiling: none
 
 ## Performance Budgets
 
@@ -38,10 +40,13 @@ its reason.
 - 2026-12-03, kickoff: <decision>. Reason: <why>.
 ```
 
-Settings start at these defaults; the request or kickoff answers may change
-them. While kickoff questions await answers, a `## Kickoff Questions`
-section holds them; the answers replace it. Product decisions are appended,
-never edited; a decision that reverses an earlier one says which.
+Settings start at these defaults; the request, kickoff answers, or later product
+decisions may change them. PR reviewer is `Copilot` or
+`local Copilot-style review` (see **pr-resolver**). A plan-usage ceiling is a
+share of a plan's usage window, such as `60% of weekly usage`. While kickoff
+questions await answers, a `## Kickoff Questions` section holds them; the
+answers replace it. Product decisions are appended, never edited; a decision
+that reverses an earlier one says which.
 
 ## backlog.md
 

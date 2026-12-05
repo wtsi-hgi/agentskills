@@ -23,6 +23,8 @@ Before workers, apply
    that local queue before pushing once; independent issues follow routing.
 4. After any pushed code change, explicitly request Copilot review, regardless
    of whether the change came from Copilot, a human, CI, or a user-reported bug.
+   Where the [local Copilot-style review](#local-copilot-style-review) applies,
+   it stands in for that request.
 5. Wait for predicates about an immutable target SHA, not for the next event
    name. Re-read the complete PR snapshot before and during every wait.
 
@@ -205,7 +207,14 @@ each successful commit to its source thread.
 
 Overview-only findings retain review IDs and links instead of thread IDs.
 Report their disposition in the PR summary; reply/resolve API calls below
-apply only to actual threads.
+apply only to actual threads. Findings from a
+[local Copilot-style review](#local-copilot-style-review) have no threads: the
+branch checklist is their record, so skip replies and resolution for them.
+
+Record every Explain outcome, and every finding deferred to later work, in the
+branch's [settled list](../pr-reviewer/SKILL.md#settled-decisions). That
+section says how to pass it on, commit it, keep it across a rebase, and drop it
+at readiness.
 
 If the user reports a bug, a local gate exposes a bug, or CI feedback is
 already available while the queue is active, append it to the same bugfix
@@ -223,8 +232,9 @@ onto the actual updated base when behind, including after a preceding PR
 merged. Preserve dirty user work in its worktree. Resolve conflicts and inspect
 the resulting diff; in CHANGELOG Unreleased append sections, retain distinct
 entries from both sides under the appropriate sections. Update source-thread
-commit mappings after rebasing. Run applicable local gates across the resulting
-batch, using project-defined performance baselines. Refresh required evidence
+commit mappings after rebasing. Run every applicable local gate across the
+resulting batch, using project-defined performance baselines. Each push starts
+CI runs, and failed runs can notify the user. Refresh required evidence
 in the PR body. If nothing needs publication, skip only the push; required
 evidence must still be current.
 Include bugfix's
@@ -260,6 +270,12 @@ interruptible monitor. At every poll, first test these state transitions:
   enqueue the verified defect through **bugfix**;
 - all observed checks are terminal and successful (or no checks registered by
   the end of the grace period): checks are settled.
+
+When the host forbids polling CI and wakes the session only on failures, a
+green run never wakes it. Then, after the grace period, run one background
+`gh pr checks <number> --watch` per pushed head, bounded by a timeout, and stop
+the previous head's watch. When it exits, take a fresh snapshot and test the
+transitions above; report a timeout as any other wait does.
 
 Prefer `gh run view ... --log-failed` for Actions. If a run is still active,
 inspect the job endpoint and logs directly. For non-Actions checks, inspect
@@ -299,7 +315,8 @@ below. With neither, settle checks for the initial head and request review.
 
 After checks settle for any pushed code changes, always request Copilot review
 for `TARGET_SHA`, even when automatic review-on-push is configured and even
-when none of the changes addressed a Copilot comment.
+when none of the changes addressed a Copilot comment. Where the local
+Copilot-style review applies, run it instead.
 
 Record the current Copilot review IDs and `TARGET_SHA` immediately before
 requesting. Prefer:
@@ -325,11 +342,38 @@ fi
 ```
 
 Do not treat the generic REST requested-reviewers response as proof that review
-completed. A successful request call is sufficient to start waiting. If GitHub
-reports that Copilot is already requested or working on `TARGET_SHA`, treat the
-request attempt as satisfied and wait; treat any other failure from both
-request methods as a blocker. Never wait separately for `review_requested` or
-`copilot_work_started`.
+completed. After a successful request call, start waiting once a fresh snapshot
+lists Copilot among requested reviewers or shows a Copilot review of
+`TARGET_SHA` outside the recorded review-ID baseline. If that snapshot and
+another a minute later both show neither, GitHub dropped the request silently:
+run the local Copilot-style review below instead. If GitHub reports that Copilot
+is already requested or working on `TARGET_SHA`, treat the request attempt as
+satisfied and wait; treat any other failure from both request methods as a
+blocker. Never wait separately for `review_requested` or `copilot_work_started`.
+
+### Local Copilot-style review
+
+Run this in place of a Copilot request when the caller names the local
+Copilot-style review as the PR reviewer, when the project's `AGENTS.md` records
+it as the PR reviewer or that the account has no Copilot, or when GitHub
+silently dropped a request on this PR. Run it at the same point, after checks
+settle for `TARGET_SHA`.
+
+Brief one clean-context subagent on another model, preferably smaller than
+yours; with none available, use your own and say so in your report. A second
+model's view is the task-specific reason that **subagents** Model Selection
+requires. Give it `git diff <base>...TARGET_SHA`, the touched files' paths in
+the worktree, the card or spec the caller supplied, and the branch's [settled
+list](../pr-reviewer/SKILL.md#settled-decisions). Pass **agent-conduct**, but no
+review or convention skills, so it reviews as Copilot does rather than as the
+skill-driven reviewers do. It returns line-anchored findings: `path:line`, the
+defect, and why it matters.
+
+Triage each finding as a Copilot comment through section 4. Once every finding
+is triaged, this review of `TARGET_SHA` satisfies every condition in this skill
+that requires a completed Copilot review of the head. Tell the caller which
+reviewer the PR got and why, so a caller that keeps a project record, such as
+agile's brief, updates it; a standalone run reports it to the user.
 
 ### SHA-aware wait
 
@@ -358,7 +402,8 @@ push the next batch once, settle checks, and explicitly request review for the
 new head. End only when:
 
 - local `HEAD` equals the PR head and the worktree has no uncommitted workflow
-  changes;
+  changes, after dropping uncommitted settled-list entries (see
+  **pr-reviewer** Settled Decisions);
 - checks for that head are settled and successful;
 - applicable local gates, including required performance comparisons, passed
   on that revision and current base, with evidence in the PR body;
@@ -394,8 +439,9 @@ references and leave them for resume.
 - Replies alone do not require a push or another Copilot review. A rebase
   required by an updated base still follows the push and review workflow.
   Also request review when the user explicitly asks.
-- Once code changes are pushed, always request Copilot review of that exact
-  head.
+- To prove CI-only behaviour, such as timing, contention, or a platform
+  difference, prefer a local run or a proxy sized like the CI runner (for
+  example, 2 vCPUs) to a branch pushed only for proof.
 - Keep every network wait bounded, interruptible, and keyed to an immutable
   SHA. Refresh state before sleeping and after waking.
 - Follow **agent-conduct**: never push `master`, `main`, or `develop`.
