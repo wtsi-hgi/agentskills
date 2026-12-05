@@ -45,7 +45,9 @@ Explicit invocation authorizes, without asking again:
 - the bootstrap: creating the project directory and a private GitHub
   repository, creating a missing `develop` once, and making it the default
   branch of a repository agile created. That is the only direct push to
-  `develop`.
+  `develop`;
+- booking one resume of this run at the next start of the user's allowed slot,
+  and cancelling that booking, per the slot rule (see The Card Loop).
 
 Everything else **agent-conduct** forbids stays forbidden, including merging
 other PRs and pushing to `main`, `master`, or an existing `develop`. Honor
@@ -182,13 +184,29 @@ Copilot review timing out, a merge needing human approval, and failed
 authentication.
 
 **When a required check can run only in the user's allowed slot**, at any step
-(an INCONCLUSIVE that names the slot, or a **bugfix** item returned as waiting
-for it), it fails nothing and uses up no cycle or pass. Commit the finished
-work, mark the check `waiting for <slot>` where that step records its evidence
-(the card's Evidence before Ship, the **bugfix** checklist in Ship), and stop as
-`Stopped: waiting for <slot>`, recorded like any other stop. Tell the user to
-resume in the slot. On resume, rerun only that check, then carry on with the
-step it was in; a failure is feedback to that step.
+(a quality gate a worker cannot run outside the slot, an INCONCLUSIVE that names
+the slot, or a **bugfix** item returned as waiting for it), it fails nothing and
+uses up no cycle or pass. Commit the finished work, mark the check
+`waiting for <slot>` where that step records its evidence (the card's Evidence
+before Ship, the **bugfix** checklist in Ship), and stop as
+`Stopped: waiting for <slot>`, recorded like any other stop.
+
+Then book the resume, so the run continues once the machine is available:
+
+- When the slot has a known start, book one run of the resume command at its
+  next start, with the most durable scheduler the host offers: a stored
+  one-off task that outlives the session, else a timer in this session. Record
+  the booking in History beside the stop, with its time, scheduler, and how to
+  cancel it, and say in the stop report whether it outlives the session.
+- With no scheduler, or a slot with no known start, tell the user to resume in
+  the slot.
+- A user message that makes the machine available now, such as "the machine
+  is free until 14:00", opens the slot at once until the time it gives. Record
+  it as a product decision with that end time, and resume.
+
+On any resume, first cancel a pending booking. Then rerun only the waiting
+check, and carry on with the step it was in; a failure is feedback to that
+step. A check that meets the slot's end waits again by the same rule.
 
 ## Spikes, Debt, Performance, And Taste
 
@@ -233,9 +251,9 @@ from the last stop.
 
 Report per [subagents](../subagents/SKILL.md#reporting-to-the-user): merged
 PRs, the board path, and the blocked, failed, and waiting cards with their
-questions. End with the main clone's absolute path and the exact resume
-command in the harness's form, such as `/agile`, or `/agile <slug>` when
-another board is unfinished, noting that answers can follow it.
+questions. End with the main clone's absolute path, the exact resume command
+in the harness's form, such as `/agile`, or `/agile <slug>` when another board
+is unfinished, noting that answers can follow it, and any booked resume.
 
 ## Incidental Issues
 
