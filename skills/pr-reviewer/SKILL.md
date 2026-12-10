@@ -23,6 +23,9 @@ inherit a caller's owner when nested.
   -> active PR `base.ref` -> **agent-conduct** Git Safety fallback.
 - **Spec document** (optional): path for conformance checking.
 - **Focus areas** (optional): specific files or concerns.
+- **Previous pass head** (optional): the head SHA an earlier pass on this
+  branch reviewed. Review `git diff <previous pass head>..HEAD` in full and
+  read the rest of the branch diff lightly, for how the new changes fit it.
 
 ## Procedure
 
@@ -102,7 +105,10 @@ For every changed file, assess:
 ### 4. Spec conformance (if spec provided)
 
 Launch a reviewer subagent with the reviewer + conventions skill paths, spec
-path, modified files list, and the settled list.
+path, modified files list, the settled list, and the previous pass head when
+given, so it re-reviews the spec only for the new changes. Bound any mutation
+sweep to the lines the branch changes, one sweep per branch: tell the reviewer
+when an earlier pass has run it.
 
 ### 5. Run linters and tests
 
@@ -114,8 +120,12 @@ to changed behaviour, refreshing affected proof after subsequent fixes.
 ### 6. Compile findings
 
 Numbered list ordered by severity (bugs > quality > style). Each finding:
-file/lines, category, description, suggested fix. Record each finding you
-decline or defer in the [settled list](#settled-decisions). Apply
+file/lines, category, description, suggested fix. Mark a finding blocking
+when it is a bug, a gap against the spec or UAT, or a security or data-loss
+risk. Report the pass as clean when it finds nothing blocking. Nits, comment
+wording, and test gaps the pass closes itself are still fixed, and leave it
+clean. Record each finding you decline or defer in the [settled
+list](#settled-decisions). Apply
 [bugfix routing](../bugfix/references/incidental-issues.md) to every finding;
 record independent issues before continuing and keep required gate blockers
 in the current work. If no current-branch findings remain, continue at step 8

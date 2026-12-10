@@ -19,8 +19,9 @@ Before workers, apply
 1. Verify every comment against the current code before acting.
 2. Route every valid code-changing finding through the full **bugfix**
    workflow. Reply-only findings do not need bugfix.
-3. Finish current-branch items sequentially and commit each separately. Drain
-   that local queue before pushing once; independent issues follow routing.
+3. Finish current-branch items sequentially and commit each separately, or
+   each group **bugfix** cycles together. Drain that local queue before pushing
+   once; independent issues follow routing.
 4. After any pushed code change, explicitly request Copilot review, regardless
    of whether the change came from Copilot, a human, CI, or a user-reported bug.
    Where the [local Copilot-style review](#local-copilot-style-review) applies,
@@ -439,9 +440,10 @@ references and leave them for resume.
 - Replies alone do not require a push or another Copilot review. A rebase
   required by an updated base still follows the push and review workflow.
   Also request review when the user explicitly asks.
-- To prove CI-only behaviour, such as timing, contention, or a platform
-  difference, prefer a local run or a proxy sized like the CI runner (for
-  example, 2 vCPUs) to a branch pushed only for proof.
+- Before declining a finding that predicts CI-only behaviour, such as timing,
+  contention, or a platform difference, verify it against a CI run or a local
+  proxy for the CI runner (for example, 2 vCPUs and no GPU). Prefer that proxy
+  to a branch pushed only for proof.
 - Keep every network wait bounded, interruptible, and keyed to an immutable
   SHA. Refresh state before sleeping and after waking.
 - Follow **agent-conduct**: never push `master`, `main`, or `develop`.

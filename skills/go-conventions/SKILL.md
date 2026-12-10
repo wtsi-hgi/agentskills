@@ -9,7 +9,12 @@ Single source of truth for Go code standards. Other skills reference this.
 
 ## Copyright Boilerplate
 
-All new source files must start with:
+The header below applies only when the repository's existing Go files already
+carry it, or when the repository is a `wtsi*` one, whose origin remote's owner
+or name starts with `wtsi`, such as `wtsi-ssg` or `wtsi-hgi`. Otherwise follow
+the repository's own header, or use none.
+
+Where it applies, all new source files must start with:
 
 ```
 /*******************************************************************************

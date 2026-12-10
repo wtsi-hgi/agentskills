@@ -10,12 +10,18 @@ session.
 
 1. For each candidate, launch a writable subagent with the spike card path,
    its candidate, the agent-conduct path, the conventions skill path once the
-   stack is known, and the branch's HEAD SHA: "Create a scratch copy of
-   <SHA>. Build only enough of <candidate> to answer the card's Question
-   within its Time Box. Measure every Criterion as the card says. Return what
-   you built, each measurement with the command that produced it, the
-   problems you hit, and code excerpts of at most 80 lines that show the
-   approach. Remove the scratch copy before returning."
+   stack is known, the branch's HEAD SHA, and a scratch subfolder of its own:
+   "Create a scratch copy of <SHA> in <subfolder>, and keep all your files
+   there. Build only enough of <candidate> to answer the card's Question
+   within its Time Box. Measure every Criterion as the card says, on the
+   machines and CI routes it names. Listen on port 0 or another free port you
+   discover, name binaries `<name>-<x>`, and leave shared caches, such as the
+   Go build cache, intact. For CI proof, push a throwaway
+   `agile-<slug>-spike<NNN>-<x>` branch from its own worktree, then remove
+   that worktree. Return what you built, each measurement with the command
+   that produced it, any branch you pushed, the problems you hit, and code
+   excerpts of at most 80 lines that show the approach. Remove the scratch
+   copy before returning."
 2. Launch a fresh judge subagent with the spike card, the candidate reports,
    the worktree, and the `brief.md`, [board formats](board.md), and
    agent-conduct paths: "Compare the
@@ -24,12 +30,12 @@ session.
    the decision to the product decisions in `brief.md`. When no candidate
    meets the Criteria, say so and propose one new candidate, or none."
 3. When the judge proposed a new candidate, run steps 1 and 2 once for it.
-4. Check the card and `brief.md` changes, and remove the spike from In
-   Progress. When a candidate was chosen, set Status `done` and add the spike
-   to History. Otherwise set Status `blocked` with the reason, a question for
-   the user, and 1-3 alternatives, add the spike to History and Blocked, and
-   move the Next entries that depend on it to Blocked with the spike as their
-   reason.
+4. Check the card and `brief.md` changes, delete the candidates' throwaway
+   branches, and remove the spike from In Progress. When a candidate was
+   chosen, set Status `done` and add the spike to History. Otherwise set
+   Status `blocked` with the reason, a question for the user, and 1-3
+   alternatives, add the spike to History and Blocked, and move the Next
+   entries that depend on it to Blocked with the spike as their reason.
 
 ## Prepare Taste Variants
 

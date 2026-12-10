@@ -40,6 +40,8 @@ Explicit invocation authorizes, without asking again:
 - merging each such PR once **pr-resolver** reports it ready, deleting its
   remote branch after the merge is verified, and closing it when its card is
   abandoned;
+- deleting a spike's throwaway `agile-<slug>-spike<NNN>-<x>` branches once its
+  judge has decided;
 - discarding a failed card's code, and an interrupted step's leftovers in the
   agile worktree, after the Git Safety deletion checks;
 - the bootstrap: creating the project directory and a private GitHub
@@ -137,13 +139,16 @@ reviews.
    any acceptance gaps, grooms the backlog and returns the next card, a spike,
    a taste card, `DONE`, or `NOTHING UNBLOCKED`. Run spikes per
    [spikes](references/spikes.md) and refine again. A taste card waits for a
-   taste review session, so refine again, except that the `visual-direction`
-   card triggers one at once. `DONE` goes to acceptance review.
+   taste review session, so refine again. For the `visual-direction` card,
+   [prepare its variants](references/spikes.md#prepare-taste-variants) at once,
+   then keep building non-taste cards until the user is available for its
+   session. `DONE` goes to acceptance review.
 3. **Build.** Run the implementor and reviewer cycle of
    [orchestrator](../orchestrator/SKILL.md) step 3, with the card as the spec
    and the stack's skills from **subagents** skill discovery. Run a bug card
    through **bugfix** in batched-caller mode instead. Brief every worker with:
-   - the project's quality gates, discovered as **bugfix** does;
+   - the project's quality gates, discovered as **bugfix** does, including the
+     suite run under CI's conditions where it applies;
    - the `brief.md` performance budgets. A touched path over budget fails
      review, and within budget a slowdown is not a finding.
    - the UAT markers: `(PR)` items are proven by checks on the PR, `(measure)`
@@ -153,18 +158,23 @@ reviews.
    Verify every user-drivable UAT item through the real app with
    **verification**; the first card with a user interface creates the verify
    skill. Commit the code, then the card with its Evidence and Outcome. Give up
-   after 5 cycles. When the stack has no implementor and reviewer skills, brief
-   general ones with **implementation-principles** and **testing-principles**.
+   after 5 cycles.
 4. **Review.** Run fresh **pr-reviewer** passes with the card as the spec and
-   the same briefing, until one is clean, at most 5. They treat the board as
-   read-only and leave PR threads to agile.
+   the same briefing, until one is clean, at most 5. Give each pass after the
+   first the head the previous pass reviewed. They treat the board as read-only
+   and leave PR threads to agile. The cap is a backstop, since a fresh reviewer
+   can always find something new. At it, ship when the last pass's findings are
+   fixed and none was blocking. A blocking finding still unfixed after pass 5
+   fails the card (see When a card cannot be finished).
 5. **Measure.** Append the card's `health.md` row: suite time, files touched,
    flaky tests, noted smells, and budgeted-path timings.
 6. **Ship.** Push, open a PR to `develop` titled `NNN <card title>`, and run
    **pr-resolver** until it reports the PR ready, with every `(PR)` item's
-   check run and passed. Pass it the card and the brief's PR reviewer. When it
-   reports that GitHub dropped the Copilot request, set that setting to
-   `local Copilot-style review` and record why as a product decision.
+   check run and passed, or recorded as blocked on runner capacity per [board
+   formats](references/board.md#cardsnnn-slugmd). Pass it the card and the
+   brief's PR reviewer. When it reports that GitHub dropped the Copilot
+   request, set that setting to `local Copilot-style review` and record why as
+   a product decision.
 7. **Merge.** Merge with `gh pr merge --match-head-commit <ready head>`,
    preferring squash. Confirm it is `MERGED` into `develop`, delete the remote
    branch, and apply
@@ -225,7 +235,8 @@ The [product owner](references/product-owner.md) decides when each is due:
 A [taste review session](references/taste-review.md) shows the user prepared
 variants and iterates on them live and uncommitted until they approve. The
 approved design is then built as a normal card. Sessions run for the
-`visual-direction` card, and whenever nothing else is unblocked.
+`visual-direction` card once the user is available, and whenever nothing else
+is unblocked.
 
 ## Acceptance And Finishing
 

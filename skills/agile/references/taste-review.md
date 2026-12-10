@@ -26,23 +26,27 @@ questions.
    how to see each one running by applying its patch in the scratch copy. Say
    what differs between them and which you recommend.
 3. Take the user's feedback. They may pick one variant, combine several, or
-   ask for changes.
+   ask for changes. A "why X?" asks for the reason: answer it, and change
+   course only when the user decides to.
 4. Apply the chosen patch to the scratch copy, then make the requested
-   changes yourself. Recapture the affected screenshots and show them.
+   changes yourself. State each geometry or layout rule per role, such as
+   trunk, stem, and side shoot, rather than one rule for every element.
+   Recapture the affected screenshots and show them.
 5. Repeat steps 3 and 4 until the user approves. Approval is an explicit
    "approved" or equivalent; further feedback means another round.
 6. Run `git add -A` in the scratch copy and save `git diff --cached --binary`
    against the `origin/develop` tip as `designs/NNN/approved.patch`, so new and
    binary files are kept. Check it applies to a fresh scratch copy before
-   removing this one. Also save `approved/` screenshots and `feedback.md`,
-   summarizing each round, under `designs/NNN/`. Fill the card's Approved
-   section. Add one UAT item per screen, requiring that side by side with its
-   approved screenshot at the recorded fixture and viewport, layout, colour,
-   type, and spacing show no visible difference. List the approved screens in
-   `designs/NNN/README.md`, and mark any earlier approval of the same screen
-   there as replaced by this one. Record choices that reach beyond this card,
-   such as a palette, as product decisions. Set Status `ready` and move the card
-   from Waiting For Taste Review to the top of Next.
+   removing this one. Also save `approved/` screenshots, the script that
+   captured them beside them, and `feedback.md`, summarizing each round, under
+   `designs/NNN/`. Add the card's Approved section. Add one `(measure)` UAT
+   item per screen, requiring that a recapture with that script, side by side
+   with its approved screenshot at the recorded fixture and viewport, shows no
+   visible difference in layout, colour, type, and spacing. List the approved
+   screens in `designs/NNN/README.md`, and mark any earlier approval of the
+   same screen there as replaced by this one. Record choices that reach beyond
+   this card, such as a palette, as product decisions. Set Status `ready` and
+   move the card from Waiting For Taste Review to the top of Next.
 7. Stop the processes you started and remove the scratch copy. Commit.
 
 When preparing variants or running the session hits a blocker for a card,

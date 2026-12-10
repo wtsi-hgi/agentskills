@@ -66,6 +66,10 @@ Step: build 007
 - 009 Crash on empty import (bug, release-blocking)
 - Filter the list by date
 
+## Later
+
+- Export to PDF
+
 ## Waiting For Taste Review
 
 - 006 List screen look and feel (taste)
@@ -87,9 +91,10 @@ Step: build 007
 
 `Status` is `active` or `complete`; `Step` is one of the values the skill lists.
 Next is in the product owner's order, first to build first. An unnumbered entry
-is a one-line idea; it becomes a card only when chosen. History lists, in order,
-every card that ended with its final status (done, closed, blocked, or failed),
-every acceptance round with its verdict, and every stop.
+is a one-line idea; it becomes a card only when chosen. Later holds entries the
+request covers but acceptance will not require. History lists, in order, every
+card that ended with its final status (done, closed, blocked, or failed), every
+acceptance round with its verdict, and every stop.
 
 ## cards/NNN-slug.md
 
@@ -128,15 +133,18 @@ As a <user>, I want <capability>, so that <value>.
 
 Status is one of `ready`, `in progress`, `in review`, `done`, `waiting` (taste),
 `blocked`, `failed`, or `closed`. A UAT item marked `(PR)` can only be proven on
-the PR, so it stays unchecked on the branch. A `(measure)` item is a budget or
-debt target proven by the reviewer measuring it, against the card's Baseline for
-a debt card, not by a test or drive.
+the PR, so it stays unchecked on the branch. When its check cannot get a runner,
+such as a hosted macOS job that capacity leaves queued, its Evidence verdict is
+`blocked on runner capacity`, with the run's link and how long it queued, and it
+does not hold the card. A `(measure)` item is a budget, a debt target, or a
+taste card's screenshot match, proven by the reviewer measuring it, against the
+card's Baseline for a debt card, not by a test or drive.
 
 Other card types replace or add sections:
 
-- **Spike:** Question, Candidates, Criteria (each with how it is measured),
-  Time Box, then Reports and Decision written by the judge, in place of Story
-  and UAT.
+- **Spike:** Question, Candidates, Criteria (each with how it is measured), and
+  Time Box, in place of Story and UAT. The judge adds Reports and Decision; the
+  writer leaves them out.
 - **Debt:** Baseline, with the measurements its UAT targets improve on.
 - **Bug:** a `Priority: release-blocking` line when it is, then Symptom, with
   bounded redacted evidence, and Sources. Its UAT states the corrected behaviour
@@ -145,9 +153,41 @@ Other card types replace or add sections:
   `blocked`) for the same symptom; when one matches, add the new source to it
   instead. A match with a finished card gets a new card that cites it.
 - **Taste:** a `Feature:` line naming the feature cards it styles, Screens (each
-  with the fixture and route that reaches it), Variants (2-3 directions and what
-  differs), and Approved, which the taste review session fills in along with the
-  screenshot UAT items.
+  with the fixture and route that reaches it), and Variants (2-3 directions and
+  what differs), as in the template below.
+
+```markdown
+# 006 List Screen Look And Feel
+
+- Type: taste
+- Status: waiting
+- Feature: 003, 004
+
+## Story
+
+As a <user>, I want <look and feel>, so that <value>.
+
+## Screens
+
+- <screen>: fixture `<command>`, route `<route>`
+
+## Variants
+
+- a: <direction>, differing in <what>
+- b: <direction>, differing in <what>
+
+## UAT
+
+- [ ] Given the approved design, when <existing user path> is driven, then it
+  behaves as before.
+- [ ] Given each screen, when its text and controls are sampled, then each
+  reaches <contrast ratio> against its background.
+- [ ] Given each screen, when it loads, then it makes no network fetches.
+```
+
+Its decidable UAT items are written with the card, before review. The taste
+review session adds the Approved section and the screenshot UAT items on
+approval.
 
 ## health.md
 
@@ -161,8 +201,10 @@ Other card types replace or add sections:
 ```
 
 Debt triggers count rows after the latest debt pass. The suite-time baseline
-is that debt pass row, or the first row before any. The Budgets column gives
-each budgeted path the card touched, as its measurement and share of budget.
+is that debt pass row, or the first row before any. Source files counts the
+non-test source files the card adds lines to; name any file it only deletes
+from beside the count, uncounted. The Budgets column gives each budgeted path
+the card touched, as its measurement and share of budget.
 
 ## designs/NNN/
 
@@ -171,8 +213,8 @@ each budgeted path the card touched, as its measurement and share of budget.
   screens, each marked when a later card's approval replaces it.
 - `variant-<x>.patch` and `variant-<x>/`: one variant's diff against the base
   SHA, and its screenshots.
-- After approval: `approved.patch`, `approved/` screenshots, and
-  `feedback.md` summarizing each round of feedback.
+- After approval: `approved.patch`, `approved/` screenshots with the script
+  that captured them, and `feedback.md` summarizing each round of feedback.
 
 These are the only committed copies of design code. Product source changes
 only through a built card. Reach screens with synthetic fixtures, and keep
