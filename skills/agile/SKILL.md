@@ -227,7 +227,7 @@ step. A check that meets the slot's end waits again by the same rule.
 ### Reserved Checks
 
 Some checks only you run, such as those limited to the user's allowed slot or
-to one heavy browser job at a time. Workers, reviewers, and child workflows
+to one heavy job at a time. Workers, reviewers, and child workflows
 run none of them, even for a proof such as a `(measure)` item, a screenshot
 match, or a UI drive; they report which ones their change needs and judge the
 rest. Run those on the committed head in a scratch copy before the work moves
