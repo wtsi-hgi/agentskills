@@ -84,7 +84,10 @@ Use the card format for its type in [board formats](board.md).
   UAT may fix interface names, such as commands, outputs, and click behaviour;
   record each as a product decision. A leak or cleanup item diffs the whole
   temp dir, and any other shared location the tool writes to, before and after,
-  rather than naming the folders it expects.
+  rather than naming the folders it expects. When an item needs a test
+  mechanism the project has not used yet, such as another app in front during
+  a UI test, have a subagent check it can work before the card is ready; if it
+  cannot, write the item for a seam that can.
 - **Notes:** only the product decisions and constraints the implementor
   needs. Leave the design to the implementor.
 - **Out Of Scope:** what later cards handle, so the implementor stops there.

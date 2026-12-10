@@ -154,6 +154,9 @@ reviews.
    - the UAT markers: `(PR)` items are proven by checks on the PR, `(measure)`
      items by the reviewer measuring them, and every other item by a test at
      the seam that proves it.
+   - which checks only you run, such as those the project limits to the
+     user's allowed slot or to one heavy job at a time. Workers run none of
+     these; they report which ones their change needs run.
 
    Verify every user-drivable UAT item through the real app with
    **verification**; the first card with a user interface creates the verify
@@ -162,7 +165,8 @@ reviews.
 4. **Review.** Run fresh **pr-reviewer** passes with the card as the spec and
    the same briefing, until one is clean, at most 5. Give each pass after the
    first the head the previous pass reviewed. They treat the board as read-only
-   and leave PR threads to agile. The cap is a backstop, since a fresh reviewer
+   and leave PR threads to agile, but write the branch's settled list in
+   `.docs/bugfixes/` themselves. The cap is a backstop, since a fresh reviewer
    can always find something new. At it, ship when the last pass's findings are
    fixed and none was blocking. A blocking finding still unfixed after pass 5
    fails the card (see When a card cannot be finished).
@@ -213,6 +217,10 @@ Then book the resume, so the run continues once the machine is available:
 - A user message that makes the machine available now, such as "the machine
   is free until 14:00", opens the slot at once until the time it gives. Record
   it as a product decision with that end time, and resume.
+
+While checks run from a worktree, change nothing in it: no commits and no
+edits to the helpers they run. A worker that must commit meanwhile uses
+another worktree, or waits until the checks end.
 
 On any resume, first cancel a pending booking. Then rerun only the waiting
 check, and carry on with the step it was in; a failure is feedback to that

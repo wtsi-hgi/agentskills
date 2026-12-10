@@ -13,8 +13,8 @@ Refresh affected evidence when code, baseline, workload, or environment
 changes. Reviewers inspect the actual results and scope; reuse valid evidence.
 
 Measure a sub-second perception budget where the user perceives it: in the
-page, from the input event's own timestamp to the response, never across the
-test harness's transport, such as DevTools round trips. Prove it on the
+app or page, from the input event's own timestamp to the response, never
+across the test harness's transport, such as DevTools or UI-test round trips. Prove it on the
 slowest CI platform, or a local proxy for it, before the PR opens.
 
 A benchmark process exiting successfully proves only that it ran. A required

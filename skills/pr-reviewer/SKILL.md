@@ -122,7 +122,8 @@ to changed behaviour, refreshing affected proof after subsequent fixes.
 Numbered list ordered by severity (bugs > quality > style). Each finding:
 file/lines, category, description, suggested fix. Mark a finding blocking
 when it is a bug, a gap against the spec or UAT, or a security or data-loss
-risk. Report the pass as clean when it finds nothing blocking. Nits, comment
+risk. Code that does not meet the spec is a gap against it; a missing test for
+behaviour the code already has is a test gap. Report the pass as clean when it finds nothing blocking. Nits, comment
 wording, and test gaps the pass closes itself are still fixed, and leave it
 clean. Record each finding you decline or defer in the [settled
 list](#settled-decisions). Apply
