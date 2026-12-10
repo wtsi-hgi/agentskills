@@ -10,7 +10,9 @@ reference this. Follow nf-core guidance: https://nf-co.re/docs/tutorials/.
 
 ## Copyright Boilerplate
 
-All new `.nf` and `.config` files must start with:
+All new `.nf` and `.config` files must start with the header below when the
+repository's `.nf` and `.config` files already carry it, or its origin's owner
+or name starts with `wtsi`. Otherwise use the repository's own header, or none.
 
 ```
 // Copyright (c) 2026 Genome Research Ltd.

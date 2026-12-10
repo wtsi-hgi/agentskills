@@ -149,10 +149,9 @@ Instructions, caller arguments). For tasks that write or review tests, also
 include `testing-principles`. Give a reviewer the path to `go-test-strength`
 too; that skill's own trigger decides whether it gets read.
 
-For a stack with no triplet, such as a plain HTML, CSS, and JavaScript
-frontend, brief general implementors and reviewers with
-`implementation-principles` and `testing-principles`, plus `frontend-design`
-for user interface work. Use these in place of a new triplet.
+For a stack with no triplet, such as a plain web frontend, brief general
+implementors and reviewers with `implementation-principles` and
+`testing-principles`, plus `frontend-design` for user interface work.
 
 ## Briefing
 

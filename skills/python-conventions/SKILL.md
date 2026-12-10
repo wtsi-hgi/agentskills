@@ -9,7 +9,9 @@ Single source of truth for Python code standards. Other skills reference this.
 
 ## Copyright Boilerplate
 
-All new source files must start with:
+All new source files must start with the header below when the repository's
+Python files already carry it, or its origin's owner or name starts with
+`wtsi`. Otherwise use the repository's own header, or none.
 
 ```
 # Copyright (c) 2026 Genome Research Ltd.

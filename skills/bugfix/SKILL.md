@@ -57,12 +57,14 @@ scripts, and any CONTRIBUTING doc to identify the project's lint, test, and
 fixture/dev commands (e.g. `make lint`, `make test`, `make dev-fixtures`,
 `npm run lint`). Include project performance policy using
 [gate policy](../implementation-principles/references/performance-gates.md).
-A CI time limit, such as a job timeout or a CI-time budget, is a gate too. When
-a change touches budgets, timing, rendering, or platform behaviour, the gates
-include one suite run under CI's conditions before the next push: no GPU, CI's
-core count, and the slowest CI platform, or a local proxy for it.
+A CI time limit, such as a job timeout, is a gate too. Before pushing a change
+that touches budgets, timing, rendering, or platform behaviour, whoever pushes
+runs the suite once under CI's conditions: no GPU, CI's core count, and the
+slowest CI platform, or a local proxy for it.
 Pass applicable commands and policy to each implementor and reviewer;
-subagents must run these gates, not invent their own.
+subagents must run these gates, not invent their own. A batched caller may
+reserve some checks to itself (see **agile** Reserved Checks): name them in
+every brief, and report which ones each item needs.
 For user-visible changes, include
 [user-path verification](../testing-principles/SKILL.md#user-path-verification).
 
@@ -130,9 +132,8 @@ starting the next, except when a discovered blocker prevents completion.
 Pause the affected item, resolve the blocker first, then resume and rerun the
 item's checks.
 
-In batched-caller mode, small findings in one area may form one group, which
-takes one implementor and reviewer cycle and one commit. Record a red command,
-or the static evidence step 1 allows, for each finding in the group.
+In batched-caller mode, small findings in one area may share one cycle and
+commit; a finding that blocks or keeps failing review leaves the group.
 
 ### For each bug:
 
@@ -192,19 +193,14 @@ Once it is red, shrink the scenario until every remaining element is
 load-bearing, so removing any one of them makes it pass. That minimal case is
 what the regression test encodes.
 
-Some findings no local command can show failing: a durability gap such as a
-missing fsync, or a cross-platform test that passes vacuously on the host.
-For these, record static evidence in place of the red command: the code path,
-why no local command fails, and what the reviewer reads to confirm the defect
-and its fix. Pass it to the implementor and reviewer wherever their briefs name
-the red command; the reviewer confirms the fix by reading it against that
-evidence. Every other bug needs an executable red command.
-
-Otherwise, if no loop can be built, that is a blocker, not a licence to guess.
-Per **agent-conduct**, stop, leave the item unchecked, record what you tried,
-and ask the user for the environment that reproduces it, a captured artifact,
-or the missing access. Do not brief an implementor to fix a bug nobody can
-observe failing.
+If no loop can be built, that is a blocker, not a licence to guess. Per
+**agent-conduct**, stop, leave the item unchecked, record what you tried, and
+ask the user for the environment that reproduces it, a captured artifact, or
+the missing access. Do not brief an implementor to fix a bug nobody can
+observe failing. The one exception is a defect the code itself shows but no
+local command can, such as a missing fsync or a vacuously passing test: its
+static evidence, the code path and why no command fails, is its red command.
+A reported symptom nobody can reproduce stays a blocker.
 
 #### 2. Fix (implementor subagent)
 
@@ -219,7 +215,7 @@ Brief an implementor subagent with:
   weaken any existing regression test unless explicitly justified per the
   rule above.
 - Instruction: "Run the red command first and confirm it fails for the stated
-  reason. Follow TDD and **testing-principles**. Add a behavioural regression
+  reason, or confirm its static evidence holds. Follow TDD and **testing-principles**. Add a behavioural regression
   test encoding the minimal repro when testing-principles calls for one, then
   fix the cause so both the test and the red command pass. Do not modify
   unrelated tests. Run the project's applicable quality gates, including
@@ -248,7 +244,8 @@ Brief a reviewer subagent with:
   commands.
 - The branch's settled list (see **pr-reviewer** Settled Decisions).
 - Instruction: "Clean context. Read all changed source and test files.
-  Verify: (a) the recorded red command now passes (run it); (b) test strategy
+  Verify: (a) the recorded red command now passes (run it), or its static
+  evidence no longer holds; (b) test strategy
   follows **testing-principles** and the regression test encodes the minimal
   repro; (c) the fix addresses the cause rather than suppressing the symptom,
   and is minimal; (d) no prior regression test was deleted, skipped, or
@@ -305,9 +302,8 @@ them.
 - Follow **subagents** rules (no direct implementation, always writable
   subagents, etc.).
 - Always create the dated checklist, even for one bug.
-- Always have a red command, or the static evidence step 1 allows, before
-  briefing an implementor. A bug nobody can reproduce is a blocker to report,
-  not a fix to attempt.
+- Always have a red command before briefing an implementor. A bug nobody can
+  reproduce is a blocker to report, not a fix to attempt.
 - Follow the invocation mode's push rules and **agent-conduct** Git Safety.
   A batched caller always owns pushing, including authorized force-pushes.
 - One fix-review-commit cycle at a time.

@@ -23,9 +23,12 @@ inherit a caller's owner when nested.
   -> active PR `base.ref` -> **agent-conduct** Git Safety fallback.
 - **Spec document** (optional): path for conformance checking.
 - **Focus areas** (optional): specific files or concerns.
-- **Previous pass head** (optional): the head SHA an earlier pass on this
-  branch reviewed. Review `git diff <previous pass head>..HEAD` in full and
-  read the rest of the branch diff lightly, for how the new changes fit it.
+- **Previous pass head** (optional): HEAD when the previous pass began. Focus
+  on what changed since, and read the rest of the branch diff lightly.
+- **Reserved checks** (optional): checks only the caller runs (see **agile**
+  Reserved Checks). Leave them to it, and report which ones your fixes need.
+- **Blocking unfixed** (optional): fix the other findings, but return blocking
+  ones unfixed to the caller.
 
 ## Procedure
 
@@ -106,9 +109,9 @@ For every changed file, assess:
 
 Launch a reviewer subagent with the reviewer + conventions skill paths, spec
 path, modified files list, the settled list, and the previous pass head when
-given, so it re-reviews the spec only for the new changes. Bound any mutation
-sweep to the lines the branch changes, one sweep per branch: tell the reviewer
-when an earlier pass has run it.
+given. Bound any mutation sweep to what the branch changed, and skip code and
+tests unchanged since a sweep recorded in the
+[settled list](#settled-decisions); record each sweep there with its SHA.
 
 ### 5. Run linters and tests
 
@@ -121,12 +124,12 @@ to changed behaviour, refreshing affected proof after subsequent fixes.
 
 Numbered list ordered by severity (bugs > quality > style). Each finding:
 file/lines, category, description, suggested fix. Mark a finding blocking
-when it is a bug, a gap against the spec or UAT, or a security or data-loss
-risk. Code that does not meet the spec is a gap against it; a missing test for
-behaviour the code already has is a test gap. Report the pass as clean when it finds nothing blocking. Nits, comment
-wording, and test gaps the pass closes itself are still fixed, and leave it
-clean. Record each finding you decline or defer in the [settled
-list](#settled-decisions). Apply
+when the work would be wrong or unproven without its fix: a bug, a spec item
+unmet or without its proving test, a security or data-loss risk, or what a
+convention or implementation-principles makes blocking. The pass is clean
+when it finds nothing blocking and its own fixes go no further than nits and
+comment wording; otherwise the next pass reviews them. Record each finding
+you decline or defer in the [settled list](#settled-decisions). Apply
 [bugfix routing](../bugfix/references/incidental-issues.md) to every finding;
 record independent issues before continuing and keep required gate blockers
 in the current work. If no current-branch findings remain, continue at step 8
@@ -173,9 +176,9 @@ When none matches, create one per **bugfix** Checklist File on the first entry.
 Every workflow on the branch appends to that one section and passes that
 checklist to **bugfix**, when it calls it, as its supplied checklist. Each entry
 is a review point already judged and declined or deferred, with `path:line`, the
-verdict, and the reason. Pass the list to every reviewer subagent on the branch:
-a listed point is raised again only with new evidence or a change to the code it
-covers.
+verdict, and the reason, or a mutation sweep record (see step 4). Pass the list
+to every reviewer subagent on the branch: a listed point is raised again only
+with new evidence or a change to the code it covers.
 
 With no PR open, commit the list with your fixes, or on its own when the pass
 makes none. With a PR open, carry new entries in the next fix commit, since a

@@ -203,8 +203,8 @@ For each unresolved thread or actionable overview finding, choose one outcome:
 Pass all queued fixes and discovered gate evidence to **bugfix** in
 batched-caller mode. It must process them sequentially using its
 implementor-reviewer TDD cycle, update its dated
-checklist, and create one commit per item without pushing. Keep a mapping from
-each successful commit to its source thread.
+checklist, and create one commit per item or group without pushing. Keep a
+mapping from each successful commit to all its source threads.
 
 Overview-only findings retain review IDs and links instead of thread IDs.
 Report their disposition in the PR summary; reply/resolve API calls below

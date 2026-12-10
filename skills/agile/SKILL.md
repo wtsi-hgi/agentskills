@@ -40,8 +40,8 @@ Explicit invocation authorizes, without asking again:
 - merging each such PR once **pr-resolver** reports it ready, deleting its
   remote branch after the merge is verified, and closing it when its card is
   abandoned;
-- deleting a spike's throwaway `agile-<slug>-spike<NNN>-<x>` branches once its
-  judge has decided;
+- deleting a spike's throwaway `agile-<slug>-spike<NNN>-<x>` branches, local
+  and remote;
 - discarding a failed card's code, and an interrupted step's leftovers in the
   agile worktree, after the Git Safety deletion checks;
 - the bootstrap: creating the project directory and a private GitHub
@@ -85,9 +85,9 @@ is open. Until that commit lands, pass the rule in every worker's briefing.
 
 ## Start Or Resume
 
-Find boards on `origin/develop` and on local `agile-*` branches in this
-repository, or, if it has none unfinished, in nearby repositories. A board is
-unfinished until its `Status: complete` has merged.
+Find boards on `origin/develop` and on local `agile-*` branches other than
+spike branches in this repository, or, if it has none unfinished, in nearby
+repositories. A board is unfinished until its `Status: complete` has merged.
 
 - **No text, or a slug:** resume that board, or the only unfinished one. With
   several unfinished and no slug, list a resume command for each and stop.
@@ -99,10 +99,11 @@ unfinished until its `Status: complete` has merged.
 
 On resume, reconcile the board with the real state: the worktree, branches, and
 the PR on GitHub. Throw away the leftovers of an interrupted step, keeping
-uncommitted code only when the build itself was interrupted. Then redo that step
-from its start, including its setup such as gate discovery. A merged PR
-completes its ship step, so continue at card-loop step 1. A run stopped as
-`waiting for <slot>` resumes per [the slot rule](#the-card-loop).
+uncommitted code only when the build itself was interrupted, and deleting an
+interrupted spike's throwaway branches. Then redo that step from its start,
+including its setup such as gate discovery. A merged PR completes its ship
+step, so continue at card-loop step 1. A run stopped as `waiting for <slot>`
+resumes per [the slot rule](#the-card-loop).
 
 ### Bootstrap
 
@@ -140,45 +141,44 @@ reviews.
    a taste card, `DONE`, or `NOTHING UNBLOCKED`. Run spikes per
    [spikes](references/spikes.md) and refine again. A taste card waits for a
    taste review session, so refine again. For the `visual-direction` card,
-   [prepare its variants](references/spikes.md#prepare-taste-variants) at once,
-   then keep building non-taste cards until the user is available for its
-   session. `DONE` goes to acceptance review.
+   [prepare its variants](references/spikes.md#prepare-taste-variants) at once
+   and tell the user once that its session is ready; run it at the next card
+   boundary after they reply, or at `NOTHING UNBLOCKED`. `DONE` goes to
+   acceptance review.
 3. **Build.** Run the implementor and reviewer cycle of
    [orchestrator](../orchestrator/SKILL.md) step 3, with the card as the spec
    and the stack's skills from **subagents** skill discovery. Run a bug card
    through **bugfix** in batched-caller mode instead. Brief every worker with:
-   - the project's quality gates, discovered as **bugfix** does, including the
-     suite run under CI's conditions where it applies;
+   - the project's quality gates, discovered as **bugfix** does;
    - the `brief.md` performance budgets. A touched path over budget fails
      review, and within budget a slowdown is not a finding.
    - the UAT markers: `(PR)` items are proven by checks on the PR, `(measure)`
      items by the reviewer measuring them, and every other item by a test at
      the seam that proves it.
-   - which checks only you run, such as those the project limits to the
-     user's allowed slot or to one heavy job at a time. Workers run none of
-     these; they report which ones their change needs run.
+   - the [reserved checks](#reserved-checks).
 
    Verify every user-drivable UAT item through the real app with
    **verification**; the first card with a user interface creates the verify
    skill. Commit the code, then the card with its Evidence and Outcome. Give up
    after 5 cycles.
 4. **Review.** Run fresh **pr-reviewer** passes with the card as the spec and
-   the same briefing, until one is clean, at most 5. Give each pass after the
-   first the head the previous pass reviewed. They treat the board as read-only
-   and leave PR threads to agile, but write the branch's settled list in
-   `.docs/bugfixes/` themselves. The cap is a backstop, since a fresh reviewer
-   can always find something new. At it, ship when the last pass's findings are
-   fixed and none was blocking. A blocking finding still unfixed after pass 5
-   fails the card (see When a card cannot be finished).
+   the same briefing, until one is clean, at most 5. They treat the board as
+   read-only, keep the branch's settled list in `.docs/bugfixes/`, and leave
+   PR threads to agile. Record HEAD before launching each
+   pass and give it to the next pass as its previous pass head. The cap is a
+   backstop, since a fresh reviewer can always find something new: have pass
+   5 return its blocking findings unfixed, and run them through **bugfix** in
+   batched-caller mode. Ship once they are fixed; a finding bugfix cannot fix
+   fails the card.
 5. **Measure.** Append the card's `health.md` row: suite time, files touched,
    flaky tests, noted smells, and budgeted-path timings.
-6. **Ship.** Push, open a PR to `develop` titled `NNN <card title>`, and run
+6. **Ship.** Run the CI-conditions suite when **bugfix**'s gates call for it,
+   then push, open a PR to `develop` titled `NNN <card title>`, and run
    **pr-resolver** until it reports the PR ready, with every `(PR)` item's
-   check run and passed, or recorded as blocked on runner capacity per [board
-   formats](references/board.md#cardsnnn-slugmd). Pass it the card and the
-   brief's PR reviewer. When it reports that GitHub dropped the Copilot
-   request, set that setting to `local Copilot-style review` and record why as
-   a product decision.
+   check run and passed. Pass it the card, the brief's PR reviewer, and the
+   reserved checks. When it reports that GitHub dropped the Copilot request,
+   set that setting to `local Copilot-style review` and record why as a
+   product decision.
 7. **Merge.** Merge with `gh pr merge --match-head-commit <ready head>`,
    preferring squash. Confirm it is `MERGED` into `develop`, delete the remote
    branch, and apply
@@ -195,7 +195,9 @@ trigger does not refire at once.
 
 **When something outside the card stops progress:** stop the run. Examples are
 Copilot review timing out, a merge needing human approval, and failed
-authentication.
+authentication. So is a required check that gets no runner within about an
+hour of the push: cancel it and stop. On resume, rerun it; it is not a code
+failure.
 
 **When a required check can run only in the user's allowed slot**, at any step
 (a quality gate a worker cannot run outside the slot, an INCONCLUSIVE that names
@@ -218,13 +220,19 @@ Then book the resume, so the run continues once the machine is available:
   is free until 14:00", opens the slot at once until the time it gives. Record
   it as a product decision with that end time, and resume.
 
-While checks run from a worktree, change nothing in it: no commits and no
-edits to the helpers they run. A worker that must commit meanwhile uses
-another worktree, or waits until the checks end.
-
 On any resume, first cancel a pending booking. Then rerun only the waiting
 check, and carry on with the step it was in; a failure is feedback to that
 step. A check that meets the slot's end waits again by the same rule.
+
+### Reserved Checks
+
+Some checks only you run, such as those limited to the user's allowed slot or
+to one heavy browser job at a time. Workers, reviewers, and child workflows
+run none of them, even for a proof such as a `(measure)` item, a screenshot
+match, or a UI drive; they report which ones their change needs and judge the
+rest. Run those on the committed head in a scratch copy before the work moves
+on, recording what is owed where a resume will find it. A failure is feedback
+to the work that caused it, within that work's cycle or pass limit.
 
 ## Spikes, Debt, Performance, And Taste
 
@@ -243,8 +251,7 @@ The [product owner](references/product-owner.md) decides when each is due:
 A [taste review session](references/taste-review.md) shows the user prepared
 variants and iterates on them live and uncommitted until they approve. The
 approved design is then built as a normal card. Sessions run for the
-`visual-direction` card once the user is available, and whenever nothing else
-is unblocked.
+`visual-direction` card, and whenever nothing else is unblocked.
 
 ## Acceptance And Finishing
 

@@ -13,7 +13,9 @@ files describe the plan, and you judge the product without it.
    Request states, every performance budget, and every product decision that
    defines expected behaviour. Quote each one. Where a product decision,
    including a kickoff answer, settles an ambiguity or contradiction in the
-   Request, judge that requirement as the decision reads it.
+   Request, judge that requirement as the decision reads it. List as deferred,
+   not a gap, a requirement a product decision defers citing where the user
+   said it is optional or for later.
 2. Create a [scratch copy](../../agent-conduct/SKILL.md#scratch-copies) of the
    SHA. Install and launch the app as its README tells a new user; a missing
    or wrong instruction is a gap.

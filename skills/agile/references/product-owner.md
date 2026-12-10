@@ -16,8 +16,8 @@ names the mode.
    by running a command is a finding, not a question.
 3. Give each question a short title, the context needed to decide, 2-4
    labelled options with pros and cons, and your recommendation.
-4. Append findings worth recording to `brief.md` as product decisions, per
-   [Product Decisions](#product-decisions). Return the questions, or `NONE`.
+4. Append findings worth recording to `brief.md` as product decisions.
+   Return the questions, or `NONE`.
 
 ## Refine Mode
 
@@ -29,8 +29,7 @@ names the mode.
 2. Groom the backlog:
    - Add one-line entries for parts of the request nothing covers yet,
      follow-ups from card Outcomes, and acceptance gaps, quoting each gap. A
-     follow-up may fold into the entry that will touch the same code. Put an
-     entry the request covers but acceptance will not require under Later.
+     follow-up may fold into the entry that will touch the same code.
    - Return Blocked entries whose blocker a product decision or merged card
      has since resolved to Next, numbered cards with Status `ready`.
    - Remove unnumbered entries the code already delivers or the request does
@@ -81,13 +80,13 @@ Use the card format for its type in [board formats](board.md).
   covering the main error path. An agent must be able to prove each one without
   a human. A budgeted path gets a `(measure)` UAT item stating its budget and
   fixture size, and a debt card's numeric targets are `(measure)` items too.
-  UAT may fix interface names, such as commands, outputs, and click behaviour;
-  record each as a product decision. A leak or cleanup item diffs the whole
-  temp dir, and any other shared location the tool writes to, before and after,
-  rather than naming the folders it expects. When an item needs a test
-  mechanism the project has not used yet, such as another app in front during
-  a UI test, have a subagent check it can work before the card is ready; if it
-  cannot, write the item for a seam that can.
+  UAT may fix interface names, such as commands and outputs, as product
+  decisions. A leak or cleanup item points the tool's temp dir at a fresh
+  directory and diffs it before and after, plus the system temp dir for new
+  entries the tool's processes made, since some tools ignore `TMPDIR`. When
+  an item needs a test mechanism the project has not used yet, have a
+  subagent check it works before the card is ready, or write the item for a
+  seam that can prove it.
 - **Notes:** only the product decisions and constraints the implementor
   needs. Leave the design to the implementor.
 - **Out Of Scope:** what later cards handle, so the implementor stops there.
@@ -162,9 +161,7 @@ again.
 
 A spike card names 2-3 Candidates. The Time Box names what the prototypes must
 show, and no more. For a cross-platform Criterion, the card names the machines
-and CI routes candidates may use. GitHub-hosted macOS runners can lack the
-capacity to start a job, so give macOS criteria another proof route, and where
-a hosted macOS job runs anyway, queue such jobs one at a time.
+and CI routes candidates may use.
 
 ## Taste
 
