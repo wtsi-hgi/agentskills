@@ -202,9 +202,10 @@ failure.
 ### Reserved Checks
 
 Some checks need the user's machine to themselves: anything limited to the
-user's allowed slot, anything heavy, and anything that shows a window or takes
-focus while one of those runs. Only you run them. Every subagent, the product
-owner included, instead reports which ones its work needs, and judges the rest.
+user's allowed slot, anything heavy such as whole-suite and timing runs, and
+anything that shows a window or takes focus while one of those runs. Only you
+run them. Every subagent, the product owner included, instead reports which
+ones its work needs. Workers still run the tests for their own change.
 
 Run them on a pinned copy of the committed head, and only where they fit: start
 one only if its usual length ends before the slot does, and stop and rerun one
