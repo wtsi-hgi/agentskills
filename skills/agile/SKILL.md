@@ -49,7 +49,7 @@ Explicit invocation authorizes, without asking again:
   branch of a repository agile created. That is the only direct push to
   `develop`;
 - booking one resume of this run at the next start of the user's allowed slot,
-  and cancelling that booking, per the slot rule (see The Card Loop).
+  and cancelling that booking, per [Reserved Checks](#reserved-checks).
 
 Everything else **agent-conduct** forbids stays forbidden, including merging
 other PRs and pushing to `main`, `master`, or an existing `develop`. Honor
@@ -103,7 +103,7 @@ uncommitted code only when the build itself was interrupted, and deleting an
 interrupted spike's throwaway branches. Then redo that step from its start,
 including its setup such as gate discovery. A merged PR completes its ship
 step, so continue at card-loop step 1. A run stopped as `waiting for <slot>`
-resumes per [the slot rule](#the-card-loop).
+resumes per [Reserved Checks](#reserved-checks).
 
 ### Bootstrap
 
@@ -199,40 +199,26 @@ authentication. So is a required check that gets no runner within about an
 hour of the push: cancel it and stop. On resume, rerun it; it is not a code
 failure.
 
-**When a required check can run only in the user's allowed slot**, at any step
-(a quality gate a worker cannot run outside the slot, an INCONCLUSIVE that names
-the slot, or a **bugfix** item returned as waiting for it), it fails nothing and
-uses up no cycle or pass. Commit the finished work, mark the check
-`waiting for <slot>` where that step records its evidence (the card's Evidence
-before Ship, the **bugfix** checklist in Ship), and stop as
-`Stopped: waiting for <slot>`, recorded like any other stop.
-
-Then book the resume, so the run continues once the machine is available:
-
-- When the slot has a known start, book one run of the resume command at its
-  next start, with the most durable scheduler the host offers: a stored
-  one-off task that outlives the session, else a timer in this session. Record
-  the booking in History beside the stop, with its time, scheduler, and how to
-  cancel it, and say in the stop report whether it outlives the session.
-- With no scheduler, or a slot with no known start, tell the user to resume in
-  the slot.
-- A user message that makes the machine available now, such as "the machine
-  is free until 14:00", opens the slot at once until the time it gives. Record
-  it as a product decision with that end time, and resume.
-
-On any resume, first cancel a pending booking. Then rerun only the waiting
-check, and carry on with the step it was in; a failure is feedback to that
-step. A check that meets the slot's end waits again by the same rule.
-
 ### Reserved Checks
 
-Some checks only you run, such as those limited to the user's allowed slot or
-to one heavy job at a time. Workers, reviewers, and child workflows
-run none of them, even for a proof such as a `(measure)` item, a screenshot
-match, or a UI drive; they report which ones their change needs and judge the
-rest. Run those on the committed head in a scratch copy before the work moves
-on, recording what is owed where a resume will find it. A failure is feedback
-to the work that caused it, within that work's cycle or pass limit.
+Some checks need the user's machine to themselves: anything limited to the
+user's allowed slot, anything heavy, and anything that shows a window or takes
+focus while one of those runs. Only you run them. Every subagent, the product
+owner included, instead reports which ones its work needs, and judges the rest.
+
+Run them on a pinned copy of the committed head, and only where they fit: start
+one only if its usual length ends before the slot does, and stop and rerun one
+that runs well past its usual length. Each failure goes back to the work that
+caused it. A cycle or pass spent on failures first seen in a reserved run does
+not count toward that work's limit, since no worker could have seen them sooner.
+
+When owed checks cannot run now, commit the finished work, record what is owed
+where a resume will find it, and stop as `Stopped: waiting for <slot>`. Book one
+resume at the slot's next start with a scheduler that will run it unattended,
+and record in History how to cancel it; with none, tell the user to resume in
+the slot. A user message that frees the machine until a given time opens the
+slot now until then; record it as a product decision. On resume, cancel any
+pending booking, run what is owed, and carry on with the step it was in.
 
 ## Spikes, Debt, Performance, And Taste
 

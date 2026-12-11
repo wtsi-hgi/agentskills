@@ -122,7 +122,7 @@ fixture passes.
 Check `health.md` rows since the last debt pass against the Settings:
 
 - the suite time reached the suite-time trigger;
-- any test flaked;
+- a test failed, then passed unchanged, with no known outside cause;
 - a card's `health.md` Source files count exceeded the files-touched trigger;
 - the same smell was noted on two or more cards;
 - a budgeted path crossed the headroom trigger; or
